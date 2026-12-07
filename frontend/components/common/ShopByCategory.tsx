@@ -235,7 +235,7 @@ export default function ShopByCategory() {
         </div>
 
         {/* Category cards */}
-        <div ref={stickyRef} className="sticky top-27 md:top-20 z-10 bg-white">
+        <div ref={stickyRef} className="sticky top-27 md:top-29 z-10 bg-white">
           <div
             ref={chipsRef}
             onScroll={updateThumb}

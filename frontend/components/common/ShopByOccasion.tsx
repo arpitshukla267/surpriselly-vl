@@ -1,11 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import HorizontalCarousel from "@/components/product/HorizontalCarousel";
-import { PRODUCT_ATTRIBUTES } from "@/features/products/services/attributes";
+import { OCCASIONS } from "@/features/products/services/occasions";
 
 export default function ShopByOccasion() {
-  const occasions = PRODUCT_ATTRIBUTES.occasion.values;
-
   return (
      <section className="w-full bg-white py-10 font-sans lg:py-14">
       <div className="mx-auto max-w-[95vw] px-6 lg:px-10">
@@ -18,7 +16,7 @@ export default function ShopByOccasion() {
             label="Occasions"
             itemClassName="w-[132px] sm:w-[156px]"
           >
-          {occasions.map((item) => (
+          {OCCASIONS.map((item) => (
             <div key={item.id}>
               <Link
                 href={item.href}

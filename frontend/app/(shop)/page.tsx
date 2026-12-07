@@ -20,11 +20,11 @@ export default function HomePage() {
       <ShopByOccasion />
       <AlmostSoldOutSection />
       <TrendingGiftsSection />
+      <ShopByRecipient />
       <BestsellingHampers />
       <AllProducts />
       <GiftShopEssentials />
       <ShopByCategory />
-      <ShopByRecipient />
     </>
   );
 }

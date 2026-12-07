@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { CATEGORIES } from "@/features/products/services/categories";
+import { OCCASIONS } from "@/features/products/services/occasions";
 import { PRODUCT_ATTRIBUTES, PRODUCT_COLLECTIONS } from "@/features/products/services/attributes";
 import {
   filterProducts,
@@ -20,6 +21,7 @@ import { SUBCATEGORIES } from "@/features/products/services/subcategories";
 const catalog = {
   categories: CATEGORIES,
   subcategories: SUBCATEGORIES,
+  occasions: OCCASIONS,
   attributes: PRODUCT_ATTRIBUTES,
   collections: PRODUCT_COLLECTIONS,
   products: PRODUCTS,

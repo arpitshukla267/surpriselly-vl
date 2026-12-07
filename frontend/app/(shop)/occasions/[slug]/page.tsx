@@ -1,22 +1,20 @@
 import { notFound } from "next/navigation";
 import ProductListing from "@/components/product/ProductListing";
-import { PRODUCT_ATTRIBUTES } from "@/features/products/services/attributes";
+import { OCCASIONS } from "@/features/products/services/occasions";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
 };
 
 export function generateStaticParams() {
-  return PRODUCT_ATTRIBUTES.occasion.values.map((occasion) => ({
+  return OCCASIONS.map((occasion) => ({
     slug: occasion.id,
   }));
 }
 
 export default async function OccasionDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const occasion = PRODUCT_ATTRIBUTES.occasion.values.find(
-    (item) => item.id === slug,
-  );
+  const occasion = OCCASIONS.find((item) => item.id === slug);
 
   if (!occasion) {
     notFound();
@@ -26,6 +24,7 @@ export default async function OccasionDetailPage({ params }: PageProps) {
     <ProductListing
       title={`${occasion.label} Gifts`}
       lockedOccasionId={occasion.id}
+      showOccasionStrip
     />
   );
 }

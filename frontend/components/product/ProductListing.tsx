@@ -30,6 +30,8 @@ export type ProductListingProps = {
   lockedSubcategoryId?: SubcategoryId | string;
   /** Locked occasion from route (e.g. /occasions/birthday) */
   lockedOccasionId?: string;
+  /** Show occasions in SubcategoryStrip instead of categories */
+  showOccasionStrip?: boolean;
   /** Locked vendor brand from store route (e.g. /store/sweet-tooth) */
   lockedVendorBrand?: string;
   /** Show only low-stock products */
@@ -61,14 +63,21 @@ export default function ProductListing({
   lockedCategoryId,
   lockedSubcategoryId,
   lockedOccasionId,
+  showOccasionStrip = false,
   lockedVendorBrand,
   lowStockOnly = false,
   initialAttributes = {},
   initialCollectionId,
   initialQuery = "",
 }: ProductListingProps) {
-  const { products, categories, subcategories, attributes, addToCart } =
-    useCatalog();
+  const {
+    products,
+    categories,
+    subcategories,
+    occasions,
+    attributes,
+    addToCart,
+  } = useCatalog();
 
   const effectiveLockedCategory = lockedCategoryId ?? initialCategoryId;
   const effectiveLockedSubcategory =
@@ -97,6 +106,7 @@ export default function ProductListing({
   const [stripSubcategoryId, setStripSubcategoryId] = useState<string | null>(
     null,
   );
+  const [stripOccasionId, setStripOccasionId] = useState<string | null>(null);
 
   const toggle = (sectionId: string, value: string) => {
     setSelected((prev) => {
@@ -115,6 +125,7 @@ export default function ProductListing({
     setPrice([PRICE_MIN, PRICE_MAX]);
     setStripCategoryId(null);
     setStripSubcategoryId(null);
+    setStripOccasionId(null);
   };
 
   // Base products matching route-level constraints
@@ -219,6 +230,13 @@ export default function ProductListing({
         return false;
       }
 
+      if (
+        stripOccasionId &&
+        !product.attributes.occasion?.includes(stripOccasionId as never)
+      ) {
+        return false;
+      }
+
       const selectedCats = selected.category ?? [];
       if (
         selectedCats.length > 0 &&
@@ -266,6 +284,7 @@ export default function ProductListing({
     selected,
     sortBy,
     stripCategoryId,
+    stripOccasionId,
     stripSubcategoryId,
   ]);
 
@@ -386,6 +405,26 @@ export default function ProductListing({
         });
     }
 
+    if (showOccasionStrip || lockedOccasionId) {
+      const occasionSource = lockedOccasionId ? products : baseProducts;
+      return occasions
+        .filter((o) =>
+          occasionSource.some((p) => p.attributes.occasion?.includes(o.id)),
+        )
+        .map((o) => {
+          const match = occasionSource.find((p) =>
+            p.attributes.occasion?.includes(o.id),
+          );
+          return {
+            id: o.id,
+            label: o.label,
+            href: o.href,
+            image: match?.image ?? FALLBACK_IMAGE,
+            active: (stripOccasionId ?? lockedOccasionId) === o.id,
+          };
+        });
+    }
+
     if (effectiveLockedCategory) {
       return subcategories
         .filter(
@@ -432,8 +471,13 @@ export default function ProductListing({
     categories,
     effectiveLockedCategory,
     effectiveLockedSubcategory,
+    lockedOccasionId,
     lockedVendorBrand,
+    occasions,
+    products,
+    showOccasionStrip,
     stripCategoryId,
+    stripOccasionId,
     stripSubcategoryId,
     subcategories,
   ]);
@@ -464,8 +508,9 @@ export default function ProductListing({
     if (price[0] > PRICE_MIN || price[1] < PRICE_MAX) count += 1;
     if (stripCategoryId) count += 1;
     if (stripSubcategoryId) count += 1;
+    if (stripOccasionId) count += 1;
     return count;
-  }, [price, selected, stripCategoryId, stripSubcategoryId]);
+  }, [price, selected, stripCategoryId, stripOccasionId, stripSubcategoryId]);
 
   const activeSortLabel =
     SORT_OPTIONS.find((o) => o.value === sortBy)?.label ?? "Popular";
@@ -569,20 +614,28 @@ export default function ProductListing({
           <div className="mt-5">
             <SubcategoryStrip
               items={stripItems}
-              onSelect={(item) => {
-                if (!item.id) return;
-                if (lockedVendorBrand || effectiveLockedCategory) {
-                  setStripSubcategoryId((prev) =>
-                    prev === item.id ? null : item.id!,
-                  );
-                } else {
-                  setStripCategoryId((prev) =>
-                    prev === (item.id as CategoryId)
-                      ? null
-                      : (item.id as CategoryId),
-                  );
-                }
-              }}
+              onSelect={
+                lockedOccasionId
+                  ? undefined
+                  : (item) => {
+                      if (!item.id) return;
+                      if (showOccasionStrip) {
+                        setStripOccasionId((prev) =>
+                          prev === item.id ? null : item.id!,
+                        );
+                      } else if (lockedVendorBrand || effectiveLockedCategory) {
+                        setStripSubcategoryId((prev) =>
+                          prev === item.id ? null : item.id!,
+                        );
+                      } else {
+                        setStripCategoryId((prev) =>
+                          prev === (item.id as CategoryId)
+                            ? null
+                            : (item.id as CategoryId),
+                        );
+                      }
+                    }
+              }
             />
           </div>
         )}

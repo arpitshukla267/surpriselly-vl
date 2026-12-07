@@ -11,7 +11,7 @@ const FEATURES = [
 export default function Hero() {
   return (
     <section className="w-full bg-white">
-      <div className="mx-auto grid max-w-[85vw] items-center gap-10 px-6 py-10 lg:grid-cols-2 lg:px-10 lg:pt-24">
+      <div className="mx-auto grid max-w-[95vw] md:max-w-[90vw] items-center gap-10 px-6 py-10 lg:grid-cols-2 lg:px-10 lg:pt-24">
         {/* Left content */}
         <div>
           <p className="text-xs font-medium uppercase tracking-[0.3em] text-neutral-800">
@@ -69,7 +69,7 @@ export default function Hero() {
         {/* Right image */}
         <div className="relative aspect-[4/3] w-full">
           <Image
-            src="/hero.png"
+            src="/images/hero/hero_1.png"
             alt="Surprisselly curated gift hamper with candle, mug, chocolates and ribbon"
             fill
             priority
