@@ -144,6 +144,9 @@ export default function HomeProductCard({
   const [liked, setLiked] = useState(false);
   const [added, setAdded] = useState(false);
 
+  // Must match the detail page, which looks products up by `id`
+  const productHref = `/products/${product.id}`;
+
   const off = discountPercent(product.price, product.originalPrice);
   const delivery = attributes.delivery.values.find((option) =>
     product.attributes.delivery?.includes(option.id),
@@ -188,7 +191,11 @@ export default function HomeProductCard({
 
   const renderBadge = () => {
     if (badge !== undefined) {
-      return <span className={`${badgeBase} ${badgeClassName}`}>{badge}</span>;
+      return (
+        <span className={`${badgeBase} pointer-events-none ${badgeClassName}`}>
+          {badge}
+        </span>
+      );
     }
 
     if (activeBadge === "trending") {
@@ -260,7 +267,7 @@ export default function HomeProductCard({
       {/* Image */}
       <div className="relative aspect-[4/3] w-full overflow-hidden">
         <Link
-          href={product.href}
+          href={productHref}
           aria-label={product.name}
           className="absolute inset-0 block"
         >
@@ -314,7 +321,7 @@ export default function HomeProductCard({
 
       {/* Details */}
       <div className="flex flex-1 flex-col px-3 pb-3 pt-0 sm:px-4 sm:pb-4">
-        <Link href={product.href}>
+        <Link href={productHref}>
           <h3 className="line-clamp-2 text-sm font-medium leading-snug tracking-tight text-neutral-900 transition-colors duration-200 hover:text-purple-800 sm:text-base">
             {product.name}
           </h3>

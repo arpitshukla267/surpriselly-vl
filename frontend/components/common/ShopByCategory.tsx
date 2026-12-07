@@ -226,7 +226,7 @@ export default function ShopByCategory() {
 
   return (
     <section className={`${poppins.className} w-full bg-white py-8 lg:py-10`}>
-      <div className="mx-auto max-w-[100vw] md:max-w-[95vw] px-4 sm:px-6 lg:px-10">
+      <div className="mx-auto max-w-[100vw] md:max-w-[95vw] px-2 sm:px-6 lg:px-10">
         {/* Heading */}
         <div className="mb-6">
           <h2 className="text-3xl font-medium tracking-tight text-neutral-900 md:text-4xl">
@@ -261,16 +261,15 @@ export default function ShopByCategory() {
                   type="button"
                   onClick={() => selectCategory(id)}
                   aria-pressed={active}
-                  className={`flex h-[110px] w-[110px] shrink-0 flex-col items-center justify-center gap-2 rounded-2xl px-2 text-center text-sm font-normal leading-tight transition-all duration-200 ${
+                  className={`flex md:h-[110px] h-[80px] w-[80px] md:w-[110px] shrink-0 flex-col items-center justify-center gap-1 md:gap-2 rounded-xl md:rounded-2xl px-1 md:px-2 text-center text-[11px] md:text-sm font-normal leading-tight transition-all duration-200 ${
                     active
                       ? "bg-purple-100 text-purple-900 shadow-[0_0_0_2px_rgba(168,85,247,0.35)]"
                       : "bg-white text-neutral-900 shadow-[0_2px_12px_rgba(0,0,0,0.08)] hover:-translate-y-0.5 hover:shadow-md"
                   }`}
                 >
                   <Icon
-                    size={30}
                     strokeWidth={1.5}
-                    className="text-purple-700"
+                    className="h-6 w-6 md:h-[30px] md:w-[30px] text-purple-700"
                   />
                   <span>{label}</span>
                 </button>
@@ -313,7 +312,7 @@ export default function ShopByCategory() {
             </div>
           ) : (
             <>
-              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+              <ul className="grid grid-cols-2 gap-x-1 gap-y-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
                 {visibleProducts.map((product, index) => (
                   <li key={`${category}-${product.id}`} className="h-full">
                     <Reveal delay={(index % cols) * 70}>

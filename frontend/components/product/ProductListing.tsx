@@ -533,7 +533,7 @@ export default function ProductListing({
         }}
       />
 
-      <div className="min-w-0 flex-1 bg-[#F7F5EF] px-4 py-6 pb-32 sm:px-6 md:pb-10">
+      <div className="min-w-0 flex-1 bg-[#F7F5EF] px-2 py-6 pb-32 sm:px-6 md:pb-10">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-baseline gap-x-4">
@@ -657,7 +657,7 @@ export default function ProductListing({
             </button>
           </div>
         ) : (
-          <section className="mt-5 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+          <section className="mt-5 grid grid-cols-2 gap-x-1 gap-y-4 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
             {cardProducts.map((p) => (
               <ProductCard key={p.id} product={p} onAddToCart={addToCart} />
             ))}

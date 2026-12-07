@@ -421,7 +421,7 @@ export default async function ProductPage({ params }: PageProps) {
               </div>
 
               {/* Pinned actions: bottom edge lines up with the image section */}
-              <div className="sticky bottom-0 z-10 shrink-0 border-t border-neutral-200 bg-white pt-4 lg:static">
+              <div className="sticky bottom-4 z-10 shrink-0 border-t border-neutral-200 bg-white pt-4 lg:static">
                 <ProductPurchaseActions productId={product.id} />
               </div>
             </div>
