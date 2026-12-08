@@ -28,7 +28,7 @@ export default function AllProducts({ className = "" }: { className?: string }) 
 
   return (
     <section
-      className={`${poppins.className} w-full bg-white py-12 md:py-10 lg:py-14 ${className}`}
+      className={`${poppins.className} w-full bg-white py-8 md:py-10 lg:py-14 ${className}`}
     >
       {/* Mobile: 2 horizontally scrollable rows of category tiles */}
       <div className="md:hidden">

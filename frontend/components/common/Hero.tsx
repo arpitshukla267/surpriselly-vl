@@ -14,7 +14,7 @@ export default function Hero() {
     <section className="w-full bg-white">
 
       {/* Mobile: compact promo banner */}
-      <div className="px-4 py-5 md:hidden">
+      <div className="px-4 py-3 md:hidden">
         <PromoBanner />
       </div>
 

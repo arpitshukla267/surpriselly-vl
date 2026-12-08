@@ -265,7 +265,7 @@ export default function HomeProductCard({
       style={{ backgroundColor: bgColor, borderColor }}
     >
       {/* Image */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden">
+      <div className="relative aspect-[16/15] md:aspect-[4/3] w-full overflow-hidden">
         <Link
           href={productHref}
           aria-label={product.name}
@@ -322,7 +322,7 @@ export default function HomeProductCard({
       {/* Details */}
       <div className="flex flex-1 flex-col px-3 pb-3 pt-0 sm:px-4 sm:pb-4">
         <Link href={productHref}>
-          <h3 className="line-clamp-2 text-sm font-medium leading-snug tracking-tight text-neutral-900 transition-colors duration-200 hover:text-purple-800 sm:text-base">
+          <h3 className="line-clamp-1 text-sm font-medium leading-snug tracking-tight text-neutral-900 transition-colors duration-200 hover:text-purple-800 sm:text-base">
             {product.name}
           </h3>
         </Link>
@@ -333,8 +333,8 @@ export default function HomeProductCard({
         )}
 
         {el.price && (
-          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 sm:mt-3 sm:gap-x-3">
-            <span className="text-base font-medium text-purple-950 sm:text-lg">
+          <div className="mt-1 flex flex-nowrap items-center gap-x-2 gap-y-1 sm:mt-3 sm:gap-x-3">
+            <span className="text-sm font-medium text-purple-950 sm:text-lg">
               {formatPrice(product.price)}
             </span>
             {off > 0 && el.originalPrice && (
@@ -350,7 +350,7 @@ export default function HomeProductCard({
           </div>
         )}
 
-        <div className="mt-auto pt-3 sm:pt-4">
+        <div className="mt-auto pt-2 sm:pt-4">
           {(showStockBar || showStockText) && (
             <div className="mb-3">
               {showStockBar && (

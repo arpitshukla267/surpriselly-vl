@@ -61,7 +61,7 @@ export default function PromoBanner({
 
   return (
     <div className={`w-full bg-white py-5 md:py-6 ${className}`}>
-      <div className="mx-auto max-w-[100vw] px-4 sm:px-6 md:max-w-[95vw] lg:px-10">
+      <div className="mx-auto max-w-[100vw] px-0 sm:px-6 md:max-w-[95vw] lg:px-10">
         <div className="relative flex min-h-[230px] items-center overflow-hidden rounded-2xl bg-gradient-to-r from-[#fff3f6] via-[#fde8ee] to-[#fad7e2] px-5 py-8 sm:px-8 md:min-h-0 md:rounded-3xl md:px-12 md:py-10 md:shadow-[0_2px_14px_rgba(0,0,0,0.04)]">
           <div className="grid w-full grid-cols-[1.15fr_0.85fr] items-center gap-3 sm:gap-6">
             {/* Left copy & CTA */}

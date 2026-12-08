@@ -3,7 +3,14 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Heart, MapPin, Search, ShoppingBag, User } from "lucide-react";
+import {
+  ChevronDown,
+  Heart,
+  MapPin,
+  Search,
+  ShoppingBag,
+  User,
+} from "lucide-react";
 import { useCatalog } from "@/features/products/components/CatalogProvider";
 
 type NavItem = {
@@ -272,29 +279,26 @@ export default function Header({ city = "Jhansi" }: HeaderProps) {
         </nav>
       </div>
 
-      {/* Mobile Navbar: Logo + Bag + Profile on top, Searchbar strip below */}
+      {/* Mobile Navbar: Logo + Location + Profile on top, Searchbar strip below */}
       <div className="md:hidden">
         <div className="flex h-14 items-center justify-between px-4">
           <Logo small />
 
-          <div className="flex items-center gap-4">
-            <Link
-              href="/wishlist"
-              aria-label="Wishlist"
-              className="relative flex h-10 w-10 items-center justify-center rounded-full bg-neutral-100 text-neutral-900"
+          <div className="flex min-w-0 items-center gap-2.5">
+            <button
+              type="button"
+              aria-label={`Delivering to ${city}`}
+              className="flex h-10 min-w-0 items-center gap-1.5 rounded-full bg-neutral-100 px-3 text-neutral-900 active:scale-95"
             >
-              <Heart size={20} />
-              {wishlistCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-medium text-white">
-                  {wishlistCount}
-                </span>
-              )}
-            </Link>
-            {cartButton}
+              <MapPin size={16} className="shrink-0 text-purple-900" />
+              <span className="truncate text-sm font-medium">{city}</span>
+              <ChevronDown size={14} className="shrink-0 text-neutral-500" />
+            </button>
+
             <Link
               href="/account"
               aria-label="Account"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-100 text-neutral-900"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-900"
             >
               <User size={20} />
             </Link>

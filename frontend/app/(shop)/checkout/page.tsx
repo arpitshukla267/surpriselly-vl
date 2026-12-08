@@ -1,17 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeft,
-  ArrowRight,
-  CalendarDays,
   Check,
   CreditCard,
-  Gift,
-  MapPin,
   ShieldCheck,
   ShoppingBag,
   Smartphone,
@@ -21,11 +16,11 @@ import { useCatalog } from "@/features/products/components/CatalogProvider";
 
 type StepId = 0 | 1 | 2 | 3;
 
-const STEPS = [
-  { id: 0 as StepId, label: "Address", icon: MapPin },
-  { id: 1 as StepId, label: "Delivery", icon: CalendarDays },
-  { id: 2 as StepId, label: "Payment", icon: CreditCard },
-  { id: 3 as StepId, label: "Review", icon: ShieldCheck },
+const STEP_TITLES = [
+  "Delivery address",
+  "Delivery slot & gift note",
+  "Payment method",
+  "Review order",
 ];
 
 const DELIVERY_SLOTS = [
@@ -68,6 +63,115 @@ const PAYMENT_METHODS = [
 ] as const;
 
 const formatPrice = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+
+const CARD =
+  "overflow-hidden bg-white md:rounded-lg md:border md:border-neutral-200";
+const FIELD =
+  "mt-1.5 w-full rounded-md border border-neutral-300 bg-white px-3.5 py-3 text-sm text-neutral-900 outline-none placeholder:text-neutral-400 focus:border-purple-800 focus:ring-2 focus:ring-purple-100";
+const LABEL = "block text-xs text-neutral-600";
+const PRIMARY =
+  "w-full rounded-md bg-purple-900 px-10 py-3.5 text-sm font-medium uppercase tracking-wide text-white hover:bg-purple-800 active:scale-[0.99] sm:w-auto";
+
+// Defined outside the page so inputs keep focus while typing
+function Step({
+  index,
+  current,
+  summary,
+  onChange,
+  children,
+}: {
+  index: number;
+  current: number;
+  summary?: string;
+  onChange: () => void;
+  children: ReactNode;
+}) {
+  const active = index === current;
+  const done = index < current;
+
+  return (
+    <section className={CARD}>
+      <div
+        className={`flex items-center gap-3 px-4 py-3.5 sm:px-5 ${
+          active ? "bg-purple-900 text-white" : "text-neutral-900"
+        }`}
+      >
+        <span
+          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded text-xs font-medium ${
+            active
+              ? "bg-white text-purple-900"
+              : "bg-neutral-100 text-purple-900"
+          }`}
+        >
+          {index + 1}
+        </span>
+
+        <div className="min-w-0 flex-1">
+          <h2
+            className={`flex items-center gap-1.5 text-sm font-medium uppercase tracking-wide ${
+              active ? "" : "text-neutral-500"
+            }`}
+          >
+            {STEP_TITLES[index]}
+            {done && <Check size={15} className="text-purple-900" />}
+          </h2>
+          {done && summary && (
+            <p className="mt-0.5 truncate text-sm">{summary}</p>
+          )}
+        </div>
+
+        {done && (
+          <button
+            type="button"
+            onClick={onChange}
+            className="shrink-0 rounded-md border border-neutral-200 px-4 py-1.5 text-xs font-medium uppercase text-purple-900 hover:border-purple-900"
+          >
+            Change
+          </button>
+        )}
+      </div>
+
+      {active && <div className="px-4 py-5 sm:px-5">{children}</div>}
+    </section>
+  );
+}
+
+function Option({
+  name,
+  checked,
+  onSelect,
+  title,
+  subtitle,
+  icon,
+}: {
+  name: string;
+  checked: boolean;
+  onSelect: () => void;
+  title: string;
+  subtitle: string;
+  icon?: ReactNode;
+}) {
+  return (
+    <label
+      className={`flex cursor-pointer items-center gap-3 px-4 py-3.5 ${
+        checked ? "bg-purple-50/60" : "hover:bg-neutral-50"
+      }`}
+    >
+      <input
+        type="radio"
+        name={name}
+        checked={checked}
+        onChange={onSelect}
+        className="h-4 w-4 shrink-0 accent-purple-900"
+      />
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm text-neutral-900">{title}</span>
+        <span className="block text-xs text-neutral-500">{subtitle}</span>
+      </span>
+      {icon}
+    </label>
+  );
+}
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -137,426 +241,293 @@ export default function CheckoutPage() {
     router.push("/checkout/success");
   };
 
+  const count = items.reduce((sum, { qty }) => sum + qty, 0);
+
+  const goTo = (target: StepId) => {
+    setFormError("");
+    setStep(target);
+  };
+
+  const errorBox = formError && (
+    <p role="alert" className="mt-4 text-sm text-red-600">
+      {formError}
+    </p>
+  );
+
+  const continueButton = (
+    <>
+      {errorBox}
+      <button
+        type="button"
+        onClick={validateAndNext}
+        className={`mt-5 ${PRIMARY}`}
+      >
+        Continue
+      </button>
+    </>
+  );
+
   if (items.length === 0) {
     return (
-      <main className="mx-auto flex min-h-[70vh] max-w-2xl flex-col items-center justify-center bg-white px-4 py-16 text-center text-neutral-900">
-        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-purple-50 text-purple-900">
-          <ShoppingBag size={28} />
-        </span>
-        <h1 className="mt-4 text-2xl font-semibold text-neutral-950 sm:text-3xl">
-          Your cart is empty
-        </h1>
-        <p className="mt-2 max-w-sm text-sm text-neutral-600">
-          Add a gift hamper or cake to your cart before proceeding to checkout.
-        </p>
-        <Link
-          href="/products"
-          className="mt-6 inline-flex items-center gap-2 rounded-full bg-purple-900 px-6 py-3 text-sm font-medium text-white hover:bg-purple-800"
-        >
-          Explore Gifts
-          <ArrowRight size={16} />
-        </Link>
-      </main>
+      <div className="min-h-[70vh] bg-neutral-100 px-4 py-10">
+        <div className="mx-auto max-w-md rounded-lg bg-white px-6 py-14 text-center">
+          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-purple-50 text-purple-800">
+            <ShoppingBag size={28} strokeWidth={1.5} />
+          </span>
+          <h1 className="mt-5 text-lg font-medium text-neutral-900">
+            Your cart is empty
+          </h1>
+          <p className="mt-1 text-sm text-neutral-500">
+            Add a gift to your cart before checkout.
+          </p>
+          <Link
+            href="/products"
+            className="mt-6 inline-flex rounded-md bg-purple-900 px-8 py-3 text-sm font-medium text-white hover:bg-purple-800"
+          >
+            Explore gifts
+          </Link>
+        </div>
+      </div>
     );
   }
 
   return (
-    <main className="mx-auto max-w-[100vw] bg-white px-4 py-8 text-neutral-900 sm:px-6 md:max-w-[95vw] lg:px-10 lg:py-12">
-      <h1 className="text-2xl font-semibold tracking-tight text-neutral-950 sm:text-3xl">
-        Checkout
-      </h1>
+    <div className="min-h-screen bg-neutral-100 text-neutral-900">
+      <div className="mx-auto max-w-[1150px] md:px-6 md:py-6">
+        <h1 className="sr-only">Checkout</h1>
 
-      {/* Stepper */}
-      <nav aria-label="Checkout steps" className="mt-6">
-        <ol className="grid grid-cols-4 gap-2 sm:gap-4">
-          {STEPS.map(({ id, label, icon: Icon }) => {
-            const isCompleted = id < step;
-            const isCurrent = id === step;
-            return (
-              <li key={label}>
-                <button
-                  type="button"
-                  disabled={id > step}
-                  onClick={() => {
-                    if (id < step) {
-                      setFormError("");
-                      setStep(id);
-                    }
-                  }}
-                  className={`flex w-full items-center justify-center gap-2 rounded-2xl border px-2 py-2.5 text-xs font-medium transition-colors sm:justify-start sm:px-4 sm:py-3 sm:text-sm ${
-                    isCurrent
-                      ? "border-purple-900 bg-purple-50 text-purple-950"
-                      : isCompleted
-                        ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                        : "border-neutral-200 bg-white text-neutral-400"
-                  }`}
-                >
-                  <span
-                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs ${
-                      isCurrent
-                        ? "bg-purple-900 text-white"
-                        : isCompleted
-                          ? "bg-emerald-600 text-white"
-                          : "bg-neutral-100 text-neutral-500"
-                    }`}
-                  >
-                    {isCompleted ? <Check size={14} /> : <Icon size={13} />}
-                  </span>
-                  <span className="hidden sm:inline">{label}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
-
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1.45fr_1fr] lg:items-start">
-        {/* Left: Wizard Step Card */}
-        <section className="rounded-3xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-7">
-          {formError && (
-            <div
-              role="alert"
-              className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700"
+        <div className="grid items-start gap-2 md:gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="space-y-2 md:space-y-4">
+            {/* 1. Address */}
+            <Step
+              index={0}
+              current={step}
+              summary={`${fullName}, ${street}, ${city} - ${pincode}`}
+              onChange={() => goTo(0)}
             >
-              {formError}
-            </div>
-          )}
-
-          {step === 0 && (
-            <div className="space-y-4">
-              <h2 className="text-lg font-semibold text-neutral-950 sm:text-xl">
-                1. Delivery Address
-              </h2>
-
               <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-medium text-neutral-700">
-                    Recipient Full Name *
-                  </label>
+                <label className={LABEL}>
+                  Recipient name *
                   <input
                     type="text"
+                    autoComplete="name"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Priya Verma"
-                    className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm outline-none focus:border-purple-900 focus:bg-white"
+                    placeholder="Your name"
+                    className={FIELD}
                   />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-neutral-700">
-                    Phone Number *
-                  </label>
+                </label>
+                <label className={LABEL}>
+                  Phone number *
                   <input
                     type="tel"
+                    autoComplete="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+91 98765 43210"
-                    className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm outline-none focus:border-purple-900 focus:bg-white"
+                    placeholder="Your phone number"
+                    className={FIELD}
                   />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-neutral-700">
-                  Email (for order updates)
                 </label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm outline-none focus:border-purple-900 focus:bg-white"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-neutral-700">
-                  House / Flat, Street &amp; Landmark *
+                <label className={`${LABEL} sm:col-span-2`}>
+                  Address *
+                  <input
+                    type="text"
+                    autoComplete="street-address"
+                    value={street}
+                    onChange={(e) => setStreet(e.target.value)}
+                    placeholder="House / flat, street and landmark"
+                    className={FIELD}
+                  />
                 </label>
-                <input
-                  type="text"
-                  value={street}
-                  onChange={(e) => setStreet(e.target.value)}
-                  placeholder="42 Civil Lines, near Elite Chauraha"
-                  className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm outline-none focus:border-purple-900 focus:bg-white"
-                />
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-medium text-neutral-700">
-                    City *
-                  </label>
+                <label className={LABEL}>
+                  City *
                   <input
                     type="text"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm outline-none focus:border-purple-900 focus:bg-white"
+                    placeholder="Your city"
+                    className={FIELD}
                   />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-neutral-700">
-                    Pincode *
-                  </label>
+                </label>
+                <label className={LABEL}>
+                  Pincode *
                   <input
                     type="text"
+                    inputMode="numeric"
+                    autoComplete="postal-code"
                     value={pincode}
                     onChange={(e) => setPincode(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm outline-none focus:border-purple-900 focus:bg-white"
+                    placeholder="Your pincode"
+                    className={FIELD}
                   />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {step === 1 && (
-            <div className="space-y-5">
-              <h2 className="text-lg font-semibold text-neutral-950 sm:text-xl">
-                2. Delivery Slot &amp; Gift Note
-              </h2>
-
-              <div className="space-y-3">
-                {DELIVERY_SLOTS.map((slot) => {
-                  const selected = deliverySlot === slot.id;
-                  return (
-                    <button
-                      key={slot.id}
-                      type="button"
-                      onClick={() => setDeliverySlot(slot.id)}
-                      className={`flex w-full items-center justify-between rounded-2xl border p-4 text-left transition-all ${
-                        selected
-                          ? "border-purple-900 bg-purple-50/70"
-                          : "border-neutral-200 hover:border-neutral-300"
-                      }`}
-                    >
-                      <div>
-                        <p className="text-sm font-semibold text-neutral-900">
-                          {slot.title}
-                        </p>
-                        <p className="mt-0.5 text-xs text-neutral-500">
-                          {slot.subtitle}
-                        </p>
-                      </div>
-                      <span
-                        className={`flex h-5 w-5 items-center justify-center rounded-full border ${
-                          selected
-                            ? "border-purple-900 bg-purple-900 text-white"
-                            : "border-neutral-300"
-                        }`}
-                      >
-                        {selected && <Check size={12} />}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div>
-                <label className="flex items-center gap-1.5 text-xs font-medium text-neutral-700">
-                  <Gift size={14} className="text-purple-800" />
-                  Complimentary Gift Card Message (optional)
                 </label>
+                <label className={`${LABEL} sm:col-span-2`}>
+                  Email (for order updates)
+                  <input
+                    type="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Your email"
+                    className={FIELD}
+                  />
+                </label>
+              </div>
+              {continueButton}
+            </Step>
+
+            {/* 2. Delivery slot */}
+            <Step
+              index={1}
+              current={step}
+              summary={DELIVERY_SLOTS.find((s) => s.id === deliverySlot)?.title}
+              onChange={() => goTo(1)}
+            >
+              <div className="divide-y divide-neutral-100 rounded-md border border-neutral-200">
+                {DELIVERY_SLOTS.map((slot) => (
+                  <Option
+                    key={slot.id}
+                    name="slot"
+                    checked={deliverySlot === slot.id}
+                    onSelect={() => setDeliverySlot(slot.id)}
+                    title={slot.title}
+                    subtitle={slot.subtitle}
+                  />
+                ))}
+              </div>
+              <label className={`${LABEL} mt-5`}>
+                Gift card message (optional, free)
                 <textarea
                   rows={3}
                   value={giftMessage}
                   onChange={(e) => setGiftMessage(e.target.value)}
-                  placeholder="Write a warm note to include with your gift..."
-                  className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm outline-none focus:border-purple-900 focus:bg-white"
+                  placeholder="Your message"
+                  className={FIELD}
                 />
+              </label>
+              {continueButton}
+            </Step>
+
+            {/* 3. Payment */}
+            <Step
+              index={2}
+              current={step}
+              summary={
+                PAYMENT_METHODS.find((m) => m.id === paymentMethod)?.title
+              }
+              onChange={() => goTo(2)}
+            >
+              <div className="divide-y divide-neutral-100 rounded-md border border-neutral-200">
+                {PAYMENT_METHODS.map(({ id, title, subtitle, icon: Icon }) => (
+                  <Option
+                    key={id}
+                    name="payment"
+                    checked={paymentMethod === id}
+                    onSelect={() => setPaymentMethod(id)}
+                    title={title}
+                    subtitle={subtitle}
+                    icon={
+                      <Icon
+                        size={20}
+                        strokeWidth={1.5}
+                        className="shrink-0 text-neutral-500"
+                      />
+                    }
+                  />
+                ))}
               </div>
-            </div>
-          )}
-
-          {step === 2 && (
-            <div className="space-y-5">
-              <h2 className="text-lg font-semibold text-neutral-950 sm:text-xl">
-                3. Payment Method
-              </h2>
-
-              <div className="space-y-3">
-                {PAYMENT_METHODS.map(({ id, title, subtitle, icon: Icon }) => {
-                  const selected = paymentMethod === id;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => setPaymentMethod(id)}
-                      className={`flex w-full items-center justify-between rounded-2xl border p-4 text-left transition-all ${
-                        selected
-                          ? "border-purple-900 bg-purple-50/70"
-                          : "border-neutral-200 hover:border-neutral-300"
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-purple-900 shadow-xs">
-                          <Icon size={18} />
-                        </span>
-                        <div>
-                          <p className="text-sm font-semibold text-neutral-900">
-                            {title}
-                          </p>
-                          <p className="text-xs text-neutral-500">{subtitle}</p>
-                        </div>
-                      </div>
-                      <span
-                        className={`flex h-5 w-5 items-center justify-center rounded-full border ${
-                          selected
-                            ? "border-purple-900 bg-purple-900 text-white"
-                            : "border-neutral-300"
-                        }`}
-                      >
-                        {selected && <Check size={12} />}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
               {paymentMethod === "upi" && (
-                <div>
-                  <label className="block text-xs font-medium text-neutral-700">
-                    UPI ID *
-                  </label>
+                <label className={`${LABEL} mt-5`}>
+                  UPI ID *
                   <input
                     type="text"
                     value={upiId}
                     onChange={(e) => setUpiId(e.target.value)}
-                    placeholder="yourname@okaxis"
-                    className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm outline-none focus:border-purple-900 focus:bg-white"
+                    placeholder="Your UPI ID"
+                    className={FIELD}
                   />
-                </div>
+                </label>
               )}
-            </div>
-          )}
+              {continueButton}
+            </Step>
 
-          {step === 3 && (
-            <div className="space-y-5">
-              <h2 className="text-lg font-semibold text-neutral-950 sm:text-xl">
-                4. Review &amp; Confirm Order
-              </h2>
+            {/* 4. Review */}
+            <Step index={3} current={step} onChange={() => goTo(3)}>
+              <ul className="divide-y divide-neutral-100">
+                {items.map(({ product, qty }) => (
+                  <li
+                    key={product.id}
+                    className="flex items-center gap-4 py-3 first:pt-0"
+                  >
+                    <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-md bg-neutral-50">
+                      <Image
+                        src={product.image}
+                        alt={product.name}
+                        fill
+                        sizes="64px"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="line-clamp-2 text-sm">{product.name}</p>
+                      <p className="text-xs text-neutral-500">Qty: {qty}</p>
+                    </div>
+                    <span className="text-sm font-medium">
+                      {formatPrice(product.price * qty)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
 
-              <div className="grid gap-3 rounded-2xl border border-neutral-200 bg-neutral-50/80 p-4 text-sm sm:grid-cols-2">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
-                    Deliver To
-                  </p>
-                  <p className="mt-1 font-medium text-neutral-900">{fullName}</p>
-                  <p className="text-neutral-600">{street}</p>
-                  <p className="text-neutral-600">
-                    {city} - {pincode}
-                  </p>
-                  <p className="text-neutral-600">{phone}</p>
-                </div>
+              {giftMessage && (
+                <p className="mt-3 break-words rounded-md bg-neutral-50 px-4 py-3 text-sm text-neutral-600">
+                  Gift message: &ldquo;{giftMessage}&rdquo;
+                </p>
+              )}
 
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
-                    Slot &amp; Payment
-                  </p>
-                  <p className="mt-1 font-medium text-neutral-900">
-                    {DELIVERY_SLOTS.find((s) => s.id === deliverySlot)?.title}
-                  </p>
-                  <p className="mt-1 text-neutral-600">
-                    Payment:{" "}
-                    {PAYMENT_METHODS.find((m) => m.id === paymentMethod)?.title}
-                  </p>
-                  {giftMessage && (
-                    <p className="mt-1 italic text-neutral-600">
-                      &ldquo;{giftMessage}&rdquo;
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Wizard Navigation Buttons */}
-          <div className="mt-6 flex items-center justify-between gap-3 border-t border-neutral-100 pt-5">
-            {step > 0 ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setFormError("");
-                  setStep((prev) => Math.max(0, prev - 1) as StepId);
-                }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-neutral-300 px-5 py-2.5 text-sm font-medium text-neutral-800 hover:border-neutral-900"
-              >
-                <ArrowLeft size={15} />
-                Back
-              </button>
-            ) : (
-              <div />
-            )}
-
-            {step < 3 ? (
-              <button
-                type="button"
-                onClick={validateAndNext}
-                className="inline-flex items-center gap-2 rounded-full bg-purple-900 px-6 py-2.5 text-sm font-medium text-white hover:bg-purple-800"
-              >
-                Continue
-                <ArrowRight size={15} />
-              </button>
-            ) : (
               <button
                 type="button"
                 onClick={handlePlaceOrder}
-                className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-6 py-2.5 text-sm font-medium text-white hover:bg-emerald-700"
+                className={`mt-5 ${PRIMARY}`}
               >
-                Place Order ({formatPrice(total)})
-                <Check size={16} />
+                Place order · {formatPrice(total)}
               </button>
-            )}
+            </Step>
           </div>
-        </section>
 
-        {/* Right: Order Summary */}
-        <aside className="rounded-3xl border border-neutral-200 bg-neutral-50/70 p-5 sm:p-6">
-          <h2 className="text-base font-semibold text-neutral-950 sm:text-lg">
-            Order Summary ({items.reduce((s, i) => s + i.qty, 0)})
-          </h2>
-
-          <ul className="mt-4 divide-y divide-neutral-200">
-            {items.map(({ product, qty }) => (
-              <li key={product.id} className="flex items-center gap-3 py-3">
-                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-white">
-                  <Image
-                    src={product.image}
-                    alt={product.name}
-                    fill
-                    sizes="56px"
-                    className="object-cover"
-                  />
+          {/* Price details */}
+          <aside className="lg:sticky lg:top-36">
+            <section className={CARD}>
+              <h2 className="border-b border-neutral-100 px-5 py-4 text-sm font-medium uppercase tracking-wide text-neutral-500">
+                Price details
+              </h2>
+              <dl className="space-y-3 px-5 py-4 text-sm text-neutral-700">
+                <div className="flex justify-between">
+                  <dt>
+                    Price ({count} item{count === 1 ? "" : "s"})
+                  </dt>
+                  <dd>{formatPrice(subtotal)}</dd>
                 </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-neutral-900">
-                    {product.name}
-                  </p>
-                  <p className="text-xs text-neutral-500">Qty: {qty}</p>
+                <div className="flex justify-between">
+                  <dt>Delivery charges</dt>
+                  <dd className={deliveryFee === 0 ? "text-emerald-600" : ""}>
+                    {deliveryFee === 0 ? "Free" : formatPrice(deliveryFee)}
+                  </dd>
                 </div>
-                <span className="text-sm font-semibold text-neutral-900">
-                  {formatPrice(product.price * qty)}
-                </span>
-              </li>
-            ))}
-          </ul>
+                <div className="flex justify-between border-t border-dashed border-neutral-200 pt-3 text-base font-semibold text-neutral-900">
+                  <dt>Total payable</dt>
+                  <dd>{formatPrice(total)}</dd>
+                </div>
+              </dl>
+            </section>
 
-          <dl className="mt-4 space-y-2 border-t border-neutral-200 pt-4 text-sm">
-            <div className="flex justify-between text-neutral-600">
-              <dt>Subtotal</dt>
-              <dd>{formatPrice(subtotal)}</dd>
-            </div>
-            <div className="flex justify-between text-neutral-600">
-              <dt>Delivery</dt>
-              <dd className={deliveryFee === 0 ? "font-medium text-emerald-700" : ""}>
-                {deliveryFee === 0 ? "FREE" : formatPrice(deliveryFee)}
-              </dd>
-            </div>
-            <div className="flex justify-between border-t border-neutral-200 pt-2 text-base font-semibold text-neutral-950">
-              <dt>Total</dt>
-              <dd>{formatPrice(total)}</dd>
-            </div>
-          </dl>
-        </aside>
+            <p className="flex items-center gap-2 px-4 py-4 text-xs text-neutral-500 md:px-1">
+              <ShieldCheck size={18} className="shrink-0" />
+              Safe and secure checkout
+            </p>
+          </aside>
+        </div>
       </div>
-    </main>
+    </div>
   );
 }
