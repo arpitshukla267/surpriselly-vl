@@ -7,24 +7,23 @@ import ShopByCategory from "@/components/common/ShopByCategory";
 import ShopByRecipient from "@/components/common/ShopByRecipient";
 import AlmostSoldOutSection from "@/components/common/AlmostSoldOutSection";
 import TrendingGiftsSection from "@/components/common/TrendingGiftsSection";
-
-const stockById = {
-  "your-product-id-1": 2,
-  "your-product-id-2": 7,
-};
+import ShopByBudget from "@/components/common/ShopByBudget";
+import BigCelebrations from "@/components/common/BigCelebrations";
 
 export default function HomePage() {
   return (
-    <>
+    <div className="flex flex-col">
       <Hero />
       <ShopByOccasion />
       <AlmostSoldOutSection />
       <TrendingGiftsSection />
       <ShopByRecipient />
       <BestsellingHampers />
-      <AllProducts />
+      <ShopByBudget />
+      <AllProducts className="order-first md:order-none" />
       <GiftShopEssentials />
+      <BigCelebrations />
       <ShopByCategory />
-    </>
+    </div>
   );
 }

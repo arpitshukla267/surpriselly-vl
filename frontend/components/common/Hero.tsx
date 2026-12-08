@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Gift, ShieldCheck, Zap } from "lucide-react";
+import PromoBanner from "@/components/common/PromoBanner";
 
 const FEATURES = [
   { icon: Zap, lines: ["Same Day", "Delivery in Jhansi"] },
@@ -11,7 +12,14 @@ const FEATURES = [
 export default function Hero() {
   return (
     <section className="w-full bg-white">
-      <div className="mx-auto grid max-w-[95vw] md:max-w-[90vw] items-center gap-10 px-6 py-10 lg:grid-cols-2 lg:px-10 lg:pt-24">
+
+      {/* Mobile: compact promo banner */}
+      <div className="px-4 py-5 md:hidden">
+        <PromoBanner />
+      </div>
+
+      {/* Desktop / Tablet: original hero */}
+      <div className="mx-auto hidden max-w-[95vw] items-center gap-10 px-6 py-10 md:grid md:max-w-[90vw] lg:grid-cols-2 lg:px-10 lg:pt-24">
         {/* Left content */}
         <div>
           <p className="text-xs font-medium uppercase tracking-[0.3em] text-neutral-800">

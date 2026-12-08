@@ -46,6 +46,8 @@ export type ProductListingProps = {
   initialCollectionId?: ProductCollectionId;
   /** Optional search query */
   initialQuery?: string;
+  /** Optional max price filter (e.g. from Shop by Budget) */
+  initialMaxPrice?: number;
 };
 
 type SortValue = (typeof SORT_OPTIONS)[number]["value"];
@@ -69,6 +71,7 @@ export default function ProductListing({
   initialAttributes = {},
   initialCollectionId,
   initialQuery = "",
+  initialMaxPrice,
 }: ProductListingProps) {
   const {
     products,
@@ -94,7 +97,12 @@ export default function ProductListing({
     return init;
   });
 
-  const [price, setPrice] = useState<[number, number]>([PRICE_MIN, PRICE_MAX]);
+  const [price, setPrice] = useState<[number, number]>([
+    PRICE_MIN,
+    initialMaxPrice !== undefined && initialMaxPrice > PRICE_MIN
+      ? Math.min(initialMaxPrice, PRICE_MAX)
+      : PRICE_MAX,
+  ]);
   const [sortBy, setSortBy] = useState<SortValue>("popular");
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [mobileSortOpen, setMobileSortOpen] = useState(false);

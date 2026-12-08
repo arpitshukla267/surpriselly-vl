@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown, MapPin, Search, ShoppingBag, User } from "lucide-react";
+import { ChevronDown, Heart, MapPin, Search, ShoppingBag, User } from "lucide-react";
 import { useCatalog } from "@/features/products/components/CatalogProvider";
 
 type NavItem = {
@@ -54,6 +54,7 @@ export default function Header({ city = "Jhansi" }: HeaderProps) {
     attributes,
     collections,
     cartCount,
+    wishlistCount,
     openCart,
   } = useCatalog();
 
@@ -204,6 +205,19 @@ export default function Header({ city = "Jhansi" }: HeaderProps) {
               <User size={20} strokeWidth={1.75} />
             </Link>
 
+            <Link
+              href="/wishlist"
+              aria-label="Wishlist"
+              className="relative flex h-11 w-11 items-center justify-center rounded-full border border-neutral-200 text-neutral-900 transition-colors hover:border-purple-900 hover:text-purple-900"
+            >
+              <Heart size={20} strokeWidth={1.75} />
+              {wishlistCount > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-medium text-white">
+                  {wishlistCount}
+                </span>
+              )}
+            </Link>
+
             {cartButton}
           </div>
         </nav>
@@ -264,6 +278,18 @@ export default function Header({ city = "Jhansi" }: HeaderProps) {
           <Logo small />
 
           <div className="flex items-center gap-4">
+            <Link
+              href="/wishlist"
+              aria-label="Wishlist"
+              className="relative flex h-10 w-10 items-center justify-center rounded-full bg-neutral-100 text-neutral-900"
+            >
+              <Heart size={20} />
+              {wishlistCount > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-medium text-white">
+                  {wishlistCount}
+                </span>
+              )}
+            </Link>
             {cartButton}
             <Link
               href="/account"

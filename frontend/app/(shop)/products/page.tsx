@@ -81,6 +81,12 @@ async function ProductsPageContent({
     ? requestedBrand
     : undefined;
 
+  const requestedMaxPrice = Number(firstValue(params.maxPrice));
+  const initialMaxPrice =
+    Number.isFinite(requestedMaxPrice) && requestedMaxPrice > 0
+      ? requestedMaxPrice
+      : undefined;
+
   const occasion = PRODUCT_ATTRIBUTES.occasion.values.find(
     (item) => item.id === initialAttributes.occasion,
   );
@@ -88,6 +94,7 @@ async function ProductsPageContent({
     (item) => item.id === initialAttributes.recipient,
   );
   const title =
+    (initialMaxPrice && `Gifts under ₹${initialMaxPrice.toLocaleString("en-IN")}`) ||
     (collectionId && PRODUCT_COLLECTIONS[collectionId].label) ||
     (occasion && `${occasion.label} Gifts`) ||
     (recipient && `Gifts ${recipient.label.toLowerCase()}`) ||
@@ -106,6 +113,7 @@ async function ProductsPageContent({
       initialAttributes={initialAttributes}
       initialCollectionId={collectionId}
       initialQuery={firstValue(params.q)}
+      initialMaxPrice={initialMaxPrice}
     />
   );
 }

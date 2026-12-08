@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Poppins } from "next/font/google";
-import { ArrowRight, Gift } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import HorizontalCarousel from "@/components/product/HorizontalCarousel";
 import { CATEGORIES } from "@/features/products/services/categories";
 import { PRODUCTS } from "@/features/products/services/products";
@@ -14,14 +14,50 @@ const poppins = Poppins({
 
 const DEFAULT_CATEGORY_IMAGE = "/images/products/hamper.webp";
 
-export default function AllProducts() {
+const MOBILE_TILE_BACKGROUNDS = [
+  "bg-[#fdeef2]",
+  "bg-[#f1edfd]",
+  "bg-[#e8f6ef]",
+  "bg-[#fdf1e8]",
+];
+
+export default function AllProducts({ className = "" }: { className?: string }) {
   const featuredCategories = CATEGORIES.filter(
     (category) => "showOnHome" in category && category.showOnHome,
   );
 
   return (
-    <section className={`${poppins.className} w-full bg-white py-10 lg:py-14`}>
-      <div className="mx-auto max-w-[95vw] px-6 lg:px-10">
+    <section
+      className={`${poppins.className} w-full bg-white py-12 md:py-10 lg:py-14 ${className}`}
+    >
+      {/* Mobile: 2 horizontally scrollable rows of category tiles */}
+      <div className="md:hidden">
+        <div className="grid auto-cols-[calc((100%_-_44px)/3.6)] grid-flow-col grid-rows-2 gap-x-3 gap-y-4 overflow-x-auto px-3 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {CATEGORIES.map((category) => (
+            <Link
+              key={category.id}
+              href={category.href}
+              className="group flex flex-col items-center text-center"
+            >
+              <div className="relative aspect-square w-full overflow-hidden rounded-sm transition-transform duration-200 active:scale-95">
+                <Image
+                  src={DEFAULT_CATEGORY_IMAGE}
+                  alt={category.label}
+                  fill
+                  sizes="28vw"
+                  className="object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+              </div>
+              <span className="mt-1.5 line-clamp-2 text-xs font-medium leading-tight text-neutral-900">
+                {category.label}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </div>
+
+      {/* Desktop / Tablet: existing layout */}
+      <div className="mx-auto hidden max-w-[95vw] px-6 md:block lg:px-10">
         {/* Heading */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -36,7 +72,7 @@ export default function AllProducts() {
           {/* Desktop: beside the heading */}
           <Link
             href="/products"
-            className="hidden items-center gap-2 rounded-full border border-neutral-900 px-6 py-2.5 text-sm font-normal text-neutral-900 transition-all duration-200 hover:bg-neutral-900 hover:text-white active:scale-95 md:inline-flex"
+            className="inline-flex items-center gap-2 rounded-full border border-neutral-900 px-6 py-2.5 text-sm font-normal text-neutral-900 transition-all duration-200 hover:bg-neutral-900 hover:text-white active:scale-95"
           >
             View All Products
             <ArrowRight size={16} strokeWidth={1.75} />
@@ -101,17 +137,6 @@ export default function AllProducts() {
               );
             })}
           </HorizontalCarousel>
-        </div>
-
-        {/* Phone: below the cards */}
-        <div className="mt-6 flex justify-center md:hidden">
-          <Link
-            href="/products"
-            className="inline-flex items-center gap-2 border-b-2 border-purple-900 pb-1 text-xs font-semibold text-purple-900 transition-opacity duration-200 hover:opacity-70 active:scale-95"
-          >
-            <Gift size={14} strokeWidth={2} />
-            View All Products
-          </Link>
         </div>
       </div>
     </section>

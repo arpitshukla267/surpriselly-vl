@@ -140,8 +140,8 @@ export default function HomeProductCard({
   stockLeft,
   stockThreshold = 10,
 }: HomeProductCardProps) {
-  const { addToCart, attributes } = useCatalog();
-  const [liked, setLiked] = useState(false);
+  const { addToCart, attributes, isWishlisted, toggleWishlist } = useCatalog();
+  const liked = isWishlisted(product.id);
   const [added, setAdded] = useState(false);
 
   // Must match the detail page, which looks products up by `id`
@@ -187,8 +187,8 @@ export default function HomeProductCard({
     : "border-rose-200/60 bg-rose-50 hover:border-rose-200";
 
   const badgeBase =
-    "absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-medium backdrop-blur sm:left-3 sm:top-3 sm:gap-1.5 sm:px-3 sm:py-1 sm:text-xs";
-
+    "max-md:!hidden absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-medium backdrop-blur sm:left-3 sm:top-3 sm:gap-1.5 sm:px-3 sm:py-1 sm:text-xs";
+    
   const renderBadge = () => {
     if (badge !== undefined) {
       return (
@@ -303,7 +303,7 @@ export default function HomeProductCard({
         {el.wishlist && (
           <button
             type="button"
-            onClick={() => setLiked((prev) => !prev)}
+            onClick={() => toggleWishlist(product.id)}
             aria-label={liked ? "Remove from wishlist" : "Add to wishlist"}
             aria-pressed={liked}
             className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 backdrop-blur transition-all duration-200 hover:scale-110 hover:bg-white active:scale-95 sm:right-3 sm:top-3 sm:h-9 sm:w-9"

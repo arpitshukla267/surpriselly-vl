@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Poppins } from "next/font/google";
-import { ArrowRight, Gift, ShoppingBag } from "lucide-react";
+import { ArrowRight, ShoppingBag } from "lucide-react";
 import { useCatalog } from "@/features/products/components/CatalogProvider";
 import HorizontalCarousel from "@/components/product/HorizontalCarousel";
 import HomeProductCard from "@/components/product/HomeProductCard";
@@ -42,20 +42,29 @@ export default function AlmostSoldOutSection() {
       aria-labelledby="almost-sold-out-heading"
       className={`${poppins.className} w-full bg-white py-10 lg:py-14`}
     >
-      <div className="mx-auto max-w-[95vw] px-4 sm:px-6 lg:px-10">
+      <div className="mx-auto max-w-[100vw] md:max-w-[95vw] px-3 sm:px-6 lg:px-10">
         {/* Heading */}
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
+        <div className="flex items-center justify-between gap-3 md:items-end">
+          <div className="min-w-0">
             <h2
               id="almost-sold-out-heading"
-              className="text-3xl font-medium tracking-tight text-neutral-900 md:text-4xl"
+              className="text-xl font-medium tracking-tight text-neutral-900 sm:text-2xl md:text-4xl"
             >
               Almost Sold Out
             </h2>
-            <p className="mt-2 text-base font-light text-neutral-500 md:text-lg">
+            <p className="mt-1 text-xs font-light text-neutral-500 sm:text-sm md:mt-2 md:text-lg">
               Low-stock popular products
             </p>
           </div>
+
+          {/* Mobile: right corner in same row */}
+          <Link
+            href={VIEW_ALL_HREF}
+            className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[#fa5a45] transition-opacity duration-200 hover:opacity-75 active:scale-95 md:hidden"
+          >
+            View All
+            <ArrowRight size={14} strokeWidth={2} />
+          </Link>
 
           {/* Desktop: beside the heading */}
           <Link
@@ -67,8 +76,28 @@ export default function AlmostSoldOutSection() {
           </Link>
         </div>
 
-        {/* Cards */}
-        <div className="mt-8">
+        {/* Mobile: 2 rows x 2 cols */}
+        <div className="mt-5 grid grid-cols-2 gap-x-2 gap-y-4 md:hidden">
+          {lowStock.slice(0, 4).map(({ product, stock }) => (
+            <HomeProductCard
+              key={product.id}
+              product={product}
+              addButton="cart"
+              stockLeft={stock}
+              stockThreshold={THRESHOLD}
+              buttonVariant="danger"
+              buttonLabel={
+                <>
+                  <ShoppingBag size={14} />
+                  Grab Now
+                </>
+              }
+            />
+          ))}
+        </div>
+
+        {/* Desktop: carousel */}
+        <div className="mt-8 hidden md:block">
           <HorizontalCarousel
             label="Almost sold out products"
             itemClassName={ITEM_WIDTH}
@@ -90,17 +119,6 @@ export default function AlmostSoldOutSection() {
               />
             ))}
           </HorizontalCarousel>
-        </div>
-
-        {/* Phone: below the cards */}
-        <div className="mt-6 flex justify-center md:hidden">
-          <Link
-            href={VIEW_ALL_HREF}
-            className="inline-flex items-center gap-2 border-b border-[#fa5a45] pb-1 text-sm font-semibold text-[#fa5a45] transition-opacity duration-200 hover:opacity-70 active:scale-95"
-          >
-            <Gift size={14} strokeWidth={2} />
-            View All Almost Sold Out
-          </Link>
         </div>
       </div>
     </section>

@@ -29,6 +29,13 @@ const catalog = {
   getProductsByCollection,
 };
 
+export type LastAddedItem = {
+  id: string;
+  name: string;
+  image: string;
+  ts: number;
+};
+
 type CatalogContextValue = typeof catalog & {
   cartItems: Record<string, number>;
   cartCount: number;
@@ -37,17 +44,29 @@ type CatalogContextValue = typeof catalog & {
   isCartOpen: boolean;
   openCart: () => void;
   closeCart: () => void;
+  wishlistIds: string[];
+  wishlistCount: number;
+  isWishlisted: (productId: string) => boolean;
+  toggleWishlist: (productId: string) => void;
+  lastAddedItem: LastAddedItem | null;
+  clearLastAddedItem: () => void;
 };
 
 const CatalogContext = createContext<CatalogContextValue | null>(null);
 
 export function CatalogProvider({ children }: { children: ReactNode }) {
   const [cartItems, setCartItems] = useState<Record<string, number>>({});
+  const [wishlistIds, setWishlistIds] = useState<string[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [lastAddedItem, setLastAddedItem] = useState<LastAddedItem | null>(
+    null,
+  );
   const openCart = useCallback(() => setIsCartOpen(true), []);
   const closeCart = useCallback(() => setIsCartOpen(false), []);
+  const clearLastAddedItem = useCallback(() => setLastAddedItem(null), []);
   const addToCart = useCallback((productId: string) => {
-    if (!PRODUCTS.some((product) => product.id === productId)) {
+    const product = PRODUCTS.find((item) => item.id === productId);
+    if (!product) {
       throw new Error(`Unknown product: ${productId}`);
     }
 
@@ -55,7 +74,27 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       ...current,
       [productId]: (current[productId] ?? 0) + 1,
     }));
+    setLastAddedItem({
+      id: product.id,
+      name: product.name,
+      image: product.image,
+      ts: Date.now(),
+    });
   }, []);
+  const toggleWishlist = useCallback((productId: string) => {
+    if (!PRODUCTS.some((product) => product.id === productId)) {
+      throw new Error(`Unknown product: ${productId}`);
+    }
+    setWishlistIds((current) =>
+      current.includes(productId)
+        ? current.filter((id) => id !== productId)
+        : [...current, productId],
+    );
+  }, []);
+  const isWishlisted = useCallback(
+    (productId: string) => wishlistIds.includes(productId),
+    [wishlistIds],
+  );
   const setCartQuantity = useCallback((productId: string, quantity: number) => {
     if (!PRODUCTS.some((product) => product.id === productId)) {
       throw new Error(`Unknown product: ${productId}`);
@@ -75,6 +114,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     (total, quantity) => total + quantity,
     0,
   );
+  const wishlistCount = wishlistIds.length;
   const value = useMemo(
     () => ({
       ...catalog,
@@ -85,15 +125,27 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       isCartOpen,
       openCart,
       closeCart,
+      wishlistIds,
+      wishlistCount,
+      isWishlisted,
+      toggleWishlist,
+      lastAddedItem,
+      clearLastAddedItem,
     }),
     [
       addToCart,
       cartCount,
       cartItems,
+      clearLastAddedItem,
       closeCart,
       isCartOpen,
+      isWishlisted,
+      lastAddedItem,
       openCart,
       setCartQuantity,
+      toggleWishlist,
+      wishlistCount,
+      wishlistIds,
     ],
   );
 

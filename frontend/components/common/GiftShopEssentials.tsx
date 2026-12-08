@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Poppins } from "next/font/google";
-import { ArrowRight, Gift, ShoppingCart, Truck, Zap } from "lucide-react";
+import { ArrowRight, ShoppingCart, Truck, Zap } from "lucide-react";
 import HorizontalCarousel from "@/components/product/HorizontalCarousel";
 import HomeProductCard from "@/components/product/HomeProductCard";
 import { useCatalog } from "@/features/products/components/CatalogProvider";
@@ -23,16 +23,25 @@ export default function GiftShopEssentials() {
 
   return (
     <section className={`${poppins.className} w-full bg-white py-10 lg:py-14`}>
-      <div className="mx-auto max-w-[95vw] px-4 sm:px-6 lg:px-10">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="text-3xl font-medium tracking-tight text-neutral-900 md:text-4xl">
+      <div className="mx-auto max-w-[100vw] md:max-w-[95vw] px-3 sm:px-6 lg:px-10">
+        <div className="flex items-center justify-between gap-3 md:items-end">
+          <div className="min-w-0">
+            <h2 className="text-xl font-medium tracking-tight text-neutral-900 sm:text-2xl md:text-4xl">
               {collection.label}
             </h2>
-            <p className="mt-2 text-base font-light text-neutral-500 md:text-lg">
+            <p className="mt-1 text-xs font-light text-neutral-500 sm:text-sm md:mt-2 md:text-lg">
               {collection.description}
             </p>
           </div>
+
+          {/* Mobile: right corner in same row */}
+          <Link
+            href={collection.href}
+            className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-purple-900 transition-opacity duration-200 hover:opacity-75 active:scale-95 md:hidden"
+          >
+            View All
+            <ArrowRight size={14} strokeWidth={2} />
+          </Link>
 
           {/* Desktop: beside the heading */}
           <Link
@@ -44,7 +53,39 @@ export default function GiftShopEssentials() {
           </Link>
         </div>
 
-        <div className="mt-8">
+        {/* Mobile: 2 rows x 2 cols */}
+        <div className="mt-5 grid grid-cols-2 gap-x-2 gap-y-4 md:hidden">
+          {products.slice(0, 4).map((p) => (
+            <HomeProductCard
+              key={p.id}
+              product={p}
+              addButton="cart"
+              show={{ divider: false }}
+              badge={
+                <>
+                  <Zap size={12} className="fill-white" />
+                  Same Day Delivery
+                </>
+              }
+              badgeClassName="whitespace-nowrap !bg-emerald-600 !text-white"
+              deliveryNote={
+                <span className="inline-flex w-full items-center justify-start gap-1.5 text-xs font-medium text-emerald-700 sm:text-sm">
+                  <Truck size={16} strokeWidth={1.75} />
+                  Get it today
+                </span>
+              }
+              buttonLabel={
+                <>
+                  <ShoppingCart size={14} />
+                  Add to Cart
+                </>
+              }
+            />
+          ))}
+        </div>
+
+        {/* Desktop: carousel */}
+        <div className="mt-8 hidden md:block">
           <HorizontalCarousel
             label="Gift shop essentials"
             itemClassName={ITEM_WIDTH}
@@ -77,17 +118,6 @@ export default function GiftShopEssentials() {
               />
             ))}
           </HorizontalCarousel>
-        </div>
-
-        {/* Phone: below the cards */}
-        <div className="mt-6 flex justify-center md:hidden">
-          <Link
-            href={collection.href}
-            className="inline-flex items-center gap-2 border-b-2 border-purple-900 pb-1 text-xs font-semibold text-purple-900 transition-opacity duration-200 hover:opacity-70 active:scale-95"
-          >
-            <Gift size={14} strokeWidth={2} />
-            View All Products
-          </Link>
         </div>
       </div>
     </section>

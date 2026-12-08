@@ -9,7 +9,9 @@ import {
   type ReactNode,
 } from "react";
 import { Poppins } from "next/font/google";
+import Link from "next/link";
 import {
+  ArrowRight,
   Briefcase,
   Cake,
   Candy,
@@ -173,9 +175,14 @@ export default function ShopByCategory() {
     return [...list].sort((a, b) => b.reviews - a.reviews);
   }, [category, filterProducts]);
 
-  const visibleCount = Math.min(rows * cols, products.length);
+  const isMobile = cols === 2;
+  const visibleCount = isMobile
+    ? Math.min(INITIAL_ROWS * 2, products.length)
+    : Math.min(rows * cols, products.length);
   const visibleProducts = products.slice(0, visibleCount);
-  const hasMore = products.length > visibleCount;
+  const hasMore = !isMobile && products.length > visibleCount;
+  const viewAllHref =
+    category === "all" ? "/products" : `/products?category=${category}`;
   const skeletonCount = Math.min(
     cols * ROWS_PER_LOAD,
     products.length - visibleCount,
@@ -228,10 +235,19 @@ export default function ShopByCategory() {
     <section className={`${poppins.className} w-full bg-white py-8 lg:py-10`}>
       <div className="mx-auto max-w-[100vw] md:max-w-[95vw] px-2 sm:px-6 lg:px-10">
         {/* Heading */}
-        <div className="mb-6">
-          <h2 className="text-3xl font-medium tracking-tight text-neutral-900 md:text-4xl">
+        <div className="mb-6 flex items-center justify-between gap-3 md:items-end">
+          <h2 className="text-xl font-medium tracking-tight text-neutral-900 sm:text-2xl md:text-4xl">
             Shop by Category
           </h2>
+
+          <Link
+            href={viewAllHref}
+            className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-purple-900 transition-opacity duration-200 hover:opacity-75 active:scale-95 md:rounded-full md:border md:border-neutral-900 md:px-6 md:py-2.5 md:text-sm md:font-normal md:text-neutral-900 md:hover:bg-neutral-900 md:hover:text-white md:hover:opacity-100"
+          >
+            <span className="md:hidden">View All</span>
+            <span className="hidden md:inline">View All Products</span>
+            <ArrowRight size={14} strokeWidth={2} className="md:h-4 md:w-4" />
+          </Link>
         </div>
 
         {/* Category cards */}
@@ -312,7 +328,7 @@ export default function ShopByCategory() {
             </div>
           ) : (
             <>
-              <ul className="grid grid-cols-2 gap-x-1 gap-y-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+              <ul className="grid grid-cols-2 gap-x-2 gap-y-4 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
                 {visibleProducts.map((product, index) => (
                   <li key={`${category}-${product.id}`} className="h-full">
                     <Reveal delay={(index % cols) * 70}>
